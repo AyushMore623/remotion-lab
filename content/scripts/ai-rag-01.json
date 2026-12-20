@@ -1,0 +1,123 @@
+{
+  "id": "ai-rag-01",
+  "topic": "Why LLMs Hallucinate & How RAG Fixes It",
+  "pillar": "AI/LLM",
+  "format": "concept-60s",
+  "language": "Hinglish",
+  "caption": "LLM smart hai — par aapke private docs ke liye blind hai! 🤖\n\nIsliye interview mein sabse common AI question hai: RAG kya hota hai aur hallucinations kaise kam karta hai?\n\nComment \"RAG\" for the clean architecture diagram! 👇",
+  "hashtags": [
+    "#AI",
+    "#RAG",
+    "#LLM",
+    "#GenerativeAI",
+    "#SystemDesign",
+    "#LearnvoraAI"
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "hook-problem",
+      "label": "THE PROBLEM",
+      "durationSec": 11,
+      "accent": "danger",
+      "narration": "LLM itna smart hai phir bhi company refund policy galat kyun batata hai? Kyunki uske paas aapke private docs nahi hain!",
+      "headlineLine1": "LLM smart hai,",
+      "headlineAccent": "par blind hai.",
+      "promptLabel": "USER QUESTION",
+      "promptText": "What's our 2026 refund policy?",
+      "badAnswerLabel": "BASE LLM OUTPUT",
+      "badAnswerText": "90-day refund with free return shipping — no receipt needed!",
+      "stampText": "HALLUCINATION",
+      "blockers": [
+        { "title": "OLD CUTOFF", "subtitle": "Frozen training data" },
+        { "title": "NO PRIVATE DOCS", "subtitle": "Can't read your PDFs" }
+      ],
+      "bridgeText": "Solution? LLM ko open-book exam do — RAG!"
+    },
+    {
+      "id": "intro",
+      "type": "kinetic-title",
+      "label": "MEET RAG",
+      "durationSec": 10,
+      "accent": "primary",
+      "narration": "RAG ka matlab simple hai: Retrieval Augmented Generation. Model ko retrain mat karo, facts se connect karo.",
+      "eyebrow": "CORE AI ARCHITECTURE",
+      "lines": [
+        { "text": "RETRIEVAL", "accent": "primary" },
+        { "text": "AUGMENTED", "accent": "secondary" },
+        { "text": "GENERATION", "accent": "success" }
+      ],
+      "subtitle": "Model ko retrain kiye bina real-time verified facts se connect karo.",
+      "badge": "NO RETRAINING NEEDED"
+    },
+    {
+      "id": "pipeline",
+      "type": "pipeline-flow",
+      "label": "HOW IT WORKS",
+      "durationSec": 14,
+      "accent": "secondary",
+      "narration": "Simple 5-step pipeline hai: Docs chunk karo, embeddings banao, vector DB mein store karo, top matches retrieve karo, aur prompt mein inject karke answer generate karo.",
+      "headline": "End-to-End",
+      "headlineAccent": "RAG Flow",
+      "subtitle": "Offline indexing + live semantic search.",
+      "steps": [
+        { "title": "01. CHUNK DOCS", "subtitle": "Slice PDFs into 500-token chunks", "badge": "SPLIT", "accent": "primary" },
+        { "title": "02. EMBEDDINGS", "subtitle": "Convert meaning into vectors", "badge": "MATH", "accent": "secondary" },
+        { "title": "03. VECTOR DB", "subtitle": "Similar meaning sits closer", "badge": "STORE", "accent": "warning" },
+        { "title": "04. TOP-K SEARCH", "subtitle": "Grab 3 most relevant chunks", "badge": "MATCH", "accent": "success" },
+        { "title": "05. CITED ANSWER", "subtitle": "Grounded reply with proof!", "badge": "SAFE", "accent": "primary" }
+      ]
+    },
+    {
+      "id": "pillars",
+      "type": "pillars",
+      "label": "INTERVIEW GOLD",
+      "durationSec": 11,
+      "accent": "success",
+      "narration": "Interview mein ye teen points zaroor bolo: semantic search, dynamic freshness, aur source citations.",
+      "headline": "3 Things Interviewers",
+      "headlineAccent": "Love",
+      "items": [
+        { "tag": "01", "title": "SEMANTIC SEARCH", "description": "Exact keywords nahi, matlab se search karta hai.", "accent": "primary" },
+        { "tag": "02", "title": "ALWAYS FRESH", "description": "Doc update hua? Re-index karo, fine-tune nahi.", "accent": "secondary" },
+        { "tag": "03", "title": "INLINE CITATIONS", "description": "User har claim ka exact PDF page verify kar sakta hai.", "accent": "success" }
+      ]
+    },
+    {
+      "id": "compare",
+      "type": "comparison-table",
+      "label": "IMPACT",
+      "durationSec": 10.5,
+      "accent": "success",
+      "narration": "Difference clear hai: RAG ke saath private data accuracy jump karti hai aur har answer source citations ke saath verifiable hota hai!",
+      "eyebrow": "ILLUSTRATIVE COMPARISON",
+      "headline": "LLM Alone vs",
+      "headlineAccent": "LLM + RAG",
+      "leftHeader": "NO RAG",
+      "rightHeader": "WITH RAG",
+      "rows": [
+        { "metric": "PRIVATE DATA", "left": "24%", "right": "94%" },
+        { "metric": "HALLUCINATIONS", "left": "HIGH", "right": "LOW" },
+        { "metric": "UPDATE COST", "left": "RETRAIN", "right": "RE-INDEX" },
+        { "metric": "CITATIONS", "left": "NONE", "right": "VERIFIED" }
+      ]
+    },
+    {
+      "id": "cta",
+      "type": "summary-cta",
+      "label": "TAKEAWAY",
+      "durationSec": 10.5,
+      "accent": "success",
+      "narration": "Stop guessing, ground your AI! Comment karo RAG free diagram PDF ke liye aur follow @ai.learnvora.",
+      "headline": "Stop Guessing.",
+      "headlineAccent": "Ground Your AI.",
+      "cheatSheet": [
+        "Chunk -> Embed -> Vector DB offline banao",
+        "Query time par Top-K semantic search chalao",
+        "Answer ke saath source citation attach karo"
+      ],
+      "ctaKeyword": "RAG",
+      "ctaText": "Comment for the RAG architecture diagram!"
+    }
+  ]
+}

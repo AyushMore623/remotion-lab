@@ -1,0 +1,183 @@
+{
+  "id": "sys-redis-01",
+  "topic": "How Redis Caching Cuts API Latency 10x",
+  "pillar": "System Design",
+  "format": "pipeline-flow",
+  "language": "Hinglish",
+  "caption": "Aapka API slow nahi hai — har request seedha DB ko hit maar rahi hai! 🔥\n\nRedis Cache-Aside pattern lagao aur response time 180ms se 12ms tak le aao.\n\nComment \"REDIS\" aur main aapko Redis cheatsheet + Node.js starter bhej dunga! 👇",
+  "hashtags": [
+    "#SystemDesign",
+    "#Redis",
+    "#BackendDeveloper",
+    "#CodingTips",
+    "#TechIndia",
+    "#LearnvoraAI"
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "hook-problem",
+      "label": "THE BOTTLENECK",
+      "durationSec": 10.5,
+      "accent": "warning",
+      "narration": "Aapka API slow nahi hai bhai! Har request seedha database ko maar rahi hai aur latency blast ho rahi hai.",
+      "headlineLine1": "Aapka API slow",
+      "headlineAccent": "nahi hai.",
+      "promptLabel": "INCOMING TRAFFIC",
+      "promptText": "10,000 users hit /products",
+      "badAnswerLabel": "WITHOUT CACHE",
+      "badAnswerText": "Har baar SQL DB se same data read -> 180ms latency & CPU 95%",
+      "stampText": "DB OVERLOAD",
+      "blockers": [
+        {
+          "title": "REPEATED QUERIES",
+          "subtitle": "Same data fetched 10,000x"
+        },
+        {
+          "title": "HIGH LATENCY",
+          "subtitle": "Disk I/O slows every call"
+        }
+      ],
+      "bridgeText": "Fix ek hi hai: Redis Cache-Aside layer."
+    },
+    {
+      "id": "concepts",
+      "type": "pillars",
+      "label": "3 CORE IDEAS",
+      "durationSec": 10.5,
+      "accent": "primary",
+      "narration": "Bas teen simple terms samjho: Cache Hit matlab RAM se instant jawab, Cache Miss matlab DB se fetch, aur TTL matlab fresh expiry.",
+      "headline": "3 Terms to",
+      "headlineAccent": "Master",
+      "items": [
+        {
+          "tag": "HIT",
+          "title": "CACHE HIT",
+          "description": "Data Redis RAM mein mil gaya -> ~2ms instant response.",
+          "accent": "success"
+        },
+        {
+          "tag": "MISS",
+          "title": "CACHE MISS",
+          "description": "Nahi mila? DB se fetch karo aur Redis mein save kar do.",
+          "accent": "warning"
+        },
+        {
+          "tag": "TTL",
+          "title": "TIME TO LIVE",
+          "description": "Auto-expiry timer taaki stale data kabhi serve na ho.",
+          "accent": "secondary"
+        }
+      ],
+      "footnote": "RAM ACCESS >> DISK QUERY"
+    },
+    {
+      "id": "flow",
+      "type": "pipeline-flow",
+      "label": "CACHE-ASIDE FLOW",
+      "durationSec": 13,
+      "accent": "secondary",
+      "narration": "Production mein flow aisa chalta hai: Request aati hai, Redis check hota hai. Miss ho toh DB se lao, TTL ke saath cache karo, aur agli baar instant return.",
+      "headline": "Cache-Aside",
+      "headlineAccent": "Architecture",
+      "subtitle": "Exact flow used by high-scale backend teams.",
+      "steps": [
+        {
+          "title": "01. API REQUEST",
+          "subtitle": "Client asks for /product/42",
+          "badge": "IN",
+          "accent": "primary"
+        },
+        {
+          "title": "02. CHECK REDIS",
+          "subtitle": "redis.get('product:42')",
+          "badge": "2ms",
+          "accent": "secondary"
+        },
+        {
+          "title": "03. ON MISS -> DB",
+          "subtitle": "Query Postgres once & store",
+          "badge": "FETCH",
+          "accent": "warning"
+        },
+        {
+          "title": "04. SET WITH TTL",
+          "subtitle": "Expire automatically in 60s",
+          "badge": "SAVE",
+          "accent": "success"
+        },
+        {
+          "title": "05. FAST RESPONSE",
+          "subtitle": "Next 9,999 calls hit RAM!",
+          "badge": "10x",
+          "accent": "primary"
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "type": "code-diff",
+      "label": "CODE FIX",
+      "durationSec": 12.5,
+      "accent": "success",
+      "narration": "Code mein difference dekho. Direct DB query ko replace karo ek clean Redis check se aur 60 second TTL set kar do.",
+      "headline": "Code mein",
+      "headlineAccent": "Difference",
+      "fileName": "products.ts",
+      "badTitle": "SLOW: DB EVERY TIME",
+      "badCode": [
+        "app.get('/product/:id', async (req, res) => {",
+        "  const data = await db.query(req.params.id);",
+        "  return res.json(data); // ~180ms",
+        "});"
+      ],
+      "goodTitle": "FAST: REDIS CACHE-ASIDE",
+      "goodCode": [
+        "const key = `product:${req.params.id}`;",
+        "const hit = await redis.get(key);",
+        "if (hit) return res.json(JSON.parse(hit));",
+        "const data = await db.query(req.params.id);",
+        "await redis.set(key, JSON.stringify(data), 'EX', 60);",
+        "return res.json(data); // ~12ms avg"
+      ],
+      "takeaway": "5 lines of code. Massive backend speedup."
+    },
+    {
+      "id": "compare",
+      "type": "comparison-table",
+      "label": "BENCHMARK",
+      "durationSec": 10.5,
+      "accent": "success",
+      "narration": "Result khud dekh lo: latency 180 milliseconds se girkar 12 milliseconds aur DB load 95 percent kam ho jaata hai!",
+      "eyebrow": "ILLUSTRATIVE LOAD IMPACT",
+      "headline": "Before vs After",
+      "headlineAccent": "Redis Cache",
+      "leftHeader": "NO CACHE",
+      "rightHeader": "WITH REDIS",
+      "rows": [
+        { "metric": "AVG LATENCY", "left": "180 ms", "right": "12 ms" },
+        { "metric": "DB LOAD", "left": "100%", "right": "5%" },
+        { "metric": "READ SPEED", "left": "DISK", "right": "RAM" },
+        { "metric": "SCALE READY", "left": "FRAGILE", "right": "10x RPS" }
+      ],
+      "footnote": "Pro tip: Sirf read-heavy data cache karo!"
+    },
+    {
+      "id": "cta",
+      "type": "summary-cta",
+      "label": "TAKEAWAY",
+      "durationSec": 10,
+      "accent": "success",
+      "narration": "Save kar lo ye cheat sheet, comment karo REDIS PDF notes ke liye, aur daily AI backend reels ke liye follow @ai.learnvora!",
+      "headline": "Cache Smart.",
+      "headlineAccent": "Scale Fast.",
+      "cheatSheet": [
+        "Read-heavy endpoints par Cache-Aside lagao",
+        "Hamesha TTL set karo — stale data avoid hoga",
+        "Write/update ke time cache invalidate karo"
+      ],
+      "ctaKeyword": "REDIS",
+      "ctaText": "Comment for free System Design cheatsheet!"
+    }
+  ]
+}

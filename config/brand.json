@@ -1,0 +1,43 @@
+{
+  "brandName": "Learnvora AI",
+  "handle": "@ai.learnvora",
+  "language": "Hinglish",
+  "targetDurationSec": {
+    "min": 60,
+    "max": 70
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "transitionFrames": 12
+  },
+  "safeArea": {
+    "x": 80,
+    "top": 120,
+    "bottom": 160
+  },
+  "colors": {
+    "bg": "#06080F",
+    "surface": "rgba(14, 19, 34, 0.84)",
+    "surfaceStrong": "rgba(18, 25, 44, 0.94)",
+    "border": "rgba(148, 163, 184, 0.16)",
+    "borderBright": "rgba(34, 211, 238, 0.38)",
+    "text": "#F8FAFC",
+    "textMuted": "#94A3B8",
+    "textDim": "#64748B",
+    "primary": "#22D3EE",
+    "secondary": "#818CF8",
+    "success": "#34D399",
+    "warning": "#FBBF24",
+    "danger": "#FB7185"
+  },
+  "typography": {
+    "headlineFont": "Inter",
+    "monoFont": "JetBrains Mono"
+  },
+  "audio": {
+    "defaultTrack": "audio/learnvora-bed-70s.wav",
+    "musicVolume": 0.65
+  }
+}

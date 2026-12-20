@@ -1,0 +1,102 @@
+name: Daily Learnvora Reel Draft
+
+on:
+  schedule:
+    # 10:00 AM IST = 04:30 UTC daily
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      topic_id:
+        description: "Optional topic ID from content/topics.csv (blank = next queued)"
+        required: false
+        type: string
+      script_mode:
+        description: "Script mode (manual or llm)"
+        required: false
+        default: "llm"
+        type: choice
+        options:
+          - llm
+          - manual
+      voice_mode:
+        description: "Voiceover mode"
+        required: false
+        default: "elevenlabs"
+        type: choice
+        options:
+          - elevenlabs
+          - skip
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Remotion headless browser
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Ensure Remotion headless browser
+        run: npx remotion browser ensure
+
+      - name: Generate Reel, upload to Cloudinary & send Telegram preview
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: ${{ secrets.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2' }}
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'gemini' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          CLOUDINARY_FOLDER: ${{ secrets.CLOUDINARY_FOLDER || 'learnvora-reels' }}
+        run: |
+          MODE="${{ github.event.inputs.script_mode || 'llm' }}"
+          VOICE="${{ github.event.inputs.voice_mode || 'elevenlabs' }}"
+          TOPIC_ARG=""
+          if [ -n "${{ github.event.inputs.topic_id }}" ]; then
+            TOPIC_ARG="--id=${{ github.event.inputs.topic_id }}"
+          fi
+          node scripts/pipeline.mjs $TOPIC_ARG --mode="$MODE" --voice="$VOICE" --upload --notify
+
+      - name: Upload Reel preview artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-draft-${{ github.run_number }}
+          path: out/reels/
+          retention-days: 7
+
+      - name: Commit updated queue, scripts & tracked state
+        run: |
+          git config user.name "learnvora-bot"
+          git config user.email "bot@learnvora.ai"
+          git add content/topics.csv content/scripts/ content/state/ || true
+          if git diff --cached --quiet; then
+            echo "No queue/state changes to commit."
+          else
+            git commit -m "chore(reel): draft preview ready [skip ci]"
+            git push
+          fi

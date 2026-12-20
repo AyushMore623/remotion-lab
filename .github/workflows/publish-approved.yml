@@ -1,0 +1,82 @@
+name: Check Telegram Approval & Publish Reel
+
+on:
+  schedule:
+    # Poll Telegram button taps every 15 minutes
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      topic_id:
+        description: "Optional topic ID to check/publish immediately"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  check-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check pending approvals & publish approved Reels
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_VERSION: ${{ secrets.IG_GRAPH_VERSION || 'v22.0' }}
+        run: |
+          if [ -n "${{ github.event.inputs.topic_id }}" ]; then
+            IDS="${{ github.event.inputs.topic_id }}"
+          else
+            IDS=$(node -e "
+              const fs = require('fs');
+              if (!fs.existsSync('content/state')) process.exit(0);
+              const ids = fs.readdirSync('content/state')
+                .filter(f => f.endsWith('.json'))
+                .map(f => JSON.parse(fs.readFileSync('content/state/' + f, 'utf8')))
+                .filter(m => m.status === 'pending_approval' || m.status === 'approved')
+                .map(m => m.id);
+              console.log(ids.join(' '));
+            ")
+          fi
+
+          if [ -z "$IDS" ]; then
+            echo "No pending or approved Reels to process."
+            exit 0
+          fi
+
+          for ID in $IDS; do
+            echo "=== Processing $ID ==="
+            node scripts/approve.mjs --id="$ID" --check || true
+            STATUS=$(node -e "
+              const fs = require('fs');
+              const p = 'content/state/$ID.json';
+              if (fs.existsSync(p)) console.log(JSON.parse(fs.readFileSync(p, 'utf8')).status);
+            ")
+            if [ "$STATUS" = "approved" ]; then
+              node scripts/publish.mjs --id="$ID"
+            fi
+          done
+
+      - name: Commit updated state & queue CSV
+        run: |
+          git config user.name "learnvora-bot"
+          git config user.email "bot@learnvora.ai"
+          git add content/topics.csv content/state/ || true
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "chore(reel): update approval/publish status [skip ci]"
+            git push
+          fi

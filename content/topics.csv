@@ -1,0 +1,6 @@
+id,topic,pillar,format,hook_hint,key_points,cta_keyword,script_path,status
+sys-redis-01,How Redis Caching Cuts API Latency 10x,System Design,pipeline-flow,"Aapka API slow nahi hai, har request DB maar rahi hai",Cache-aside flow|TTL expiry|Cache hit vs miss latency,REDIS,content/scripts/sys-redis-01.json,draft_ready
+ai-rag-01,Why LLMs Hallucinate & How RAG Fixes It,AI/LLM,concept-60s,"LLM smart hai, par aapke docs ke liye blind hai",Knowledge cutoff|Chunking & Vector DB|Grounded citations,RAG,content/scripts/ai-rag-01.json,posted
+int-idempotency-01,What Is Idempotency in REST APIs?,Interview Q&A,myth-vs-fact,Payment double charge kyun hota hai?,Idempotency-Key header|Safe retry logic|PUT vs POST,IDEMPOTENT,content/scripts/int-idempotency-01.json,draft_ready
+code-async-01,Stop Using await Inside a for Loop,Coding Tip,before-after,Ek line fix se aapka Node API 5x fast hoga,Sequential vs Promise.all|Concurrency trap|Error handling,ASYNC,,queued
+sys-ratelimit-01,How Rate Limiting Protects APIs from Crashes,System Design,pipeline-flow,Ek bot aapke server ka bill 10x kar sakta hai,Token bucket|Redis counter|HTTP 429 retry-after,LIMIT,,queued

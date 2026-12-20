@@ -1,0 +1,170 @@
+{
+  "id": "int-idempotency-01",
+  "topic": "What Is Idempotency in REST APIs?",
+  "pillar": "Interview Q&A",
+  "format": "myth-vs-fact",
+  "language": "Hinglish",
+  "caption": "Payment double charge kyun hota hai? 💸 Master API Idempotency before your next backend interview! Save this reel for quick revision and comment IDEMPOTENT for the complete cheat sheet DM from @ai.learnvora.",
+  "hashtags": [
+    "#BackendEngineering",
+    "#SystemDesign",
+    "#RESTAPI",
+    "#LearnvoraAI"
+  ],
+  "scenes": [
+    {
+      "id": "scene-1",
+      "type": "hook-problem",
+      "label": "Hook",
+      "durationSec": 10,
+      "accent": "danger",
+      "narration": "Payment double charge kyun hota hai? Agar network timeout hone par client ne request retry kar di, toh server do baar paise kaat lega agar API idempotent nahi hai!",
+      "headlineLine1": "Payment Double",
+      "headlineAccent": "Charge?",
+      "promptLabel": "Client Request",
+      "promptText": "POST /api/pay (Retry #2)",
+      "badAnswerLabel": "Result",
+      "badAnswerText": "Rs 5000 Debited Twice!",
+      "stampText": "BUG!",
+      "blockers": [
+        {
+          "title": "Network Timeout",
+          "subtitle": "Client retries automatically"
+        },
+        {
+          "title": "Non-Idempotent POST",
+          "subtitle": "Executes twice on server"
+        }
+      ],
+      "bridgeText": "Let's fix this using Idempotency!"
+    },
+    {
+      "id": "scene-2",
+      "type": "kinetic-title",
+      "label": "Definition",
+      "durationSec": 10,
+      "accent": "primary",
+      "narration": "Idempotency ka matlab simple hai: Ek request ko ek baar chalao ya hazaar baar, server ka final state exactly same rehna chahiye.",
+      "eyebrow": "BACKEND ARCHITECTURE 101",
+      "lines": [
+        {
+          "text": "Same Request",
+          "accent": "secondary"
+        },
+        {
+          "text": "Multiple Times",
+          "accent": "warning"
+        },
+        {
+          "text": "= Same State!",
+          "accent": "success"
+        }
+      ],
+      "subtitle": "No duplicate side-effects allowed.",
+      "badge": "Core Principle"
+    },
+    {
+      "id": "scene-3",
+      "type": "comparison-table",
+      "label": "Methods",
+      "durationSec": 11,
+      "accent": "warning",
+      "narration": "Interview mein ye zaroor puchte hain: GET, PUT aur DELETE inherently idempotent hote hain, par POST nahi hota!",
+      "eyebrow": "HTTP METHODS",
+      "headline": "Which Methods Are",
+      "headlineAccent": "Idempotent?",
+      "leftHeader": "HTTP Method",
+      "rightHeader": "Idempotent?",
+      "rows": [
+        {
+          "metric": "GET /users/1",
+          "left": "Yes",
+          "right": "Safe to retry"
+        },
+        {
+          "metric": "PUT /users/1",
+          "left": "Yes",
+          "right": "Overwrites fully"
+        },
+        {
+          "metric": "POST /orders",
+          "left": "No",
+          "right": "Creates duplicate"
+        }
+      ],
+      "footnote": "Know your HTTP verbs before the interview."
+    },
+    {
+      "id": "scene-4",
+      "type": "code-diff",
+      "label": "Solution",
+      "durationSec": 11,
+      "accent": "success",
+      "narration": "Toh POST request ko idempotent kaise banayein? Simple! Request header mein 'Idempotency-Key' pass karo aur Redis me check karo ki ye key pehle process hui hai ya nahi.",
+      "headline": "Fixing POST with",
+      "headlineAccent": "Idempotency-Key",
+      "fileName": "paymentService.js",
+      "badTitle": "Without Key (Risky)",
+      "badCode": [
+        "const charge = await db.charge(amount);",
+        "return res.json(charge);"
+      ],
+      "goodTitle": "With Idempotency-Key (Safe)",
+      "goodCode": [
+        "if (await redis.exists(idempotencyKey))",
+        "  return redis.get(idempotencyKey);",
+        "const charge = await db.charge(amount);",
+        "await redis.set(idempotencyKey, charge);"
+      ],
+      "takeaway": "Cache the result against a unique client UUID."
+    },
+    {
+      "id": "scene-5",
+      "type": "pipeline-flow",
+      "label": "Flow",
+      "durationSec": 11,
+      "accent": "primary",
+      "narration": "Ye raha exact flow: Client unique key bhejta hai, API gateway Redis me check karta hai, agar key mil gayi toh cached response bhejta hai, warna naya transaction execute karta hai.",
+      "headline": "Idempotency",
+      "headlineAccent": "Execution Flow",
+      "subtitle": "Step-by-step backend architecture",
+      "steps": [
+        {
+          "title": "1. Client Request",
+          "subtitle": "Sends UUID Key in header",
+          "badge": "Step 1",
+          "accent": "primary"
+        },
+        {
+          "title": "2. Redis Lookup",
+          "subtitle": "Check if key exists in cache",
+          "badge": "Step 2",
+          "accent": "warning"
+        },
+        {
+          "title": "3. Execute / Return",
+          "subtitle": "Return cached resp or save new",
+          "badge": "Step 3",
+          "accent": "success"
+        }
+      ]
+    },
+    {
+      "id": "scene-6",
+      "type": "summary-cta",
+      "label": "Outro",
+      "durationSec": 11,
+      "accent": "success",
+      "narration": "Aise hi system design concepts ke liye @ai.learnvora ko follow karo. Niche comment karo IDEMPOTENT aur ye cheat sheet direct DM mein pao!",
+      "headline": "Master System Design",
+      "headlineAccent": "With @ai.learnvora",
+      "cheatSheet": [
+        "Idempotency = Safe retries without side effects",
+        "GET, PUT, DELETE are safe; POST needs custom keys",
+        "Use Redis to store request keys with TTL"
+      ],
+      "ctaKeyword": "IDEMPOTENT",
+      "ctaText": "Comment IDEMPOTENT for complete Cheat Sheet!"
+    }
+  ]
+}
